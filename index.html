@@ -165,7 +165,7 @@
 
       <section class="panel" aria-label="Form data pelanggan">
         <h2>Data Pelanggan</h2>
-        <p class="sub">Isi lima kolom di bawah ini, lalu unduh kartunya.</p>
+        <p class="sub">Isi data pelanggan di bawah ini, lalu unduh kartunya.</p>
 
         <form id="form-kartu" autocomplete="off">
           <div class="field">
@@ -205,6 +205,15 @@
                 <input id="angsuran" type="tel" inputmode="numeric" placeholder="200.000"
                        spellcheck="false" maxlength="14" />
               </div>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom: 0">
+            <label for="harga-normal">Harga Normal Bulan ke-7 <span class="hint">— opsional, kosongkan kalau bukan promo</span></label>
+            <div class="prefix-wrap">
+              <span class="prefix" aria-hidden="true">Rp</span>
+              <input id="harga-normal" type="tel" inputmode="numeric" placeholder="mis. 193.140"
+                     spellcheck="false" maxlength="14" />
             </div>
           </div>
 
@@ -248,6 +257,7 @@
         var isian = {};
         BARIS.forEach(function (b) { isian[b.id] = document.getElementById(b.id); });
         var chips = Array.prototype.slice.call(document.querySelectorAll("#paket-chips .chip"));
+        var inputHargaNormal = document.getElementById("harga-normal");
 
         var template = new Image();
         var templateSiap = false;
@@ -287,6 +297,24 @@
           ctx.fillText(teks, X_TEKS, y);
         }
 
+        // Note promo kecil di bawah angsuran, hanya tampil kalau harga normal diisi.
+        // Panel angsuran membentang y 888-1008, jadi note di y 986 tetap di dalamnya.
+        function gambarNotePromo() {
+          var nominal = hanyaAngka(inputHargaNormal.value).replace(/^0+(?=\d)/, "");
+          if (!nominal) return;
+          var teks = "(Promo 6 bulan, bulan ke-7 Rp " + formatRibuan(nominal) + ")";
+          var ukuran = 32;
+          ctx.font = "600 " + ukuran + "px Arial, Helvetica, sans-serif";
+          while (ukuran > 10 && ctx.measureText(teks).width > LEBAR_MAKS) {
+            ukuran -= 1;
+            ctx.font = "600 " + ukuran + "px Arial, Helvetica, sans-serif";
+          }
+          ctx.fillStyle = WARNA_BAYANGAN;
+          ctx.fillText(teks, X_TEKS, 987);
+          ctx.fillStyle = WARNA_EMAS;
+          ctx.fillText(teks, X_TEKS, 986);
+        }
+
         function gambarKartu() {
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           if (!templateSiap) return;
@@ -294,6 +322,7 @@
           ctx.textAlign = "left";
           ctx.textBaseline = "middle";
           BARIS.forEach(function (b) { gambarBaris(nilaiKartu(b.id), b.y); });
+          gambarNotePromo();
         }
 
         function tandaiChip() {
@@ -315,6 +344,12 @@
         });
 
         isian.angsuran.addEventListener("input", function () {
+          var angka = hanyaAngka(this.value).replace(/^0+(?=\d)/, "");
+          this.value = angka ? formatRibuan(angka) : "";
+          gambarKartu();
+        });
+
+        inputHargaNormal.addEventListener("input", function () {
           var angka = hanyaAngka(this.value).replace(/^0+(?=\d)/, "");
           this.value = angka ? formatRibuan(angka) : "";
           gambarKartu();
