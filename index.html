@@ -184,10 +184,10 @@
             <label for="paket">Paket Internet <span class="hint">— pilih atau ketik bebas</span></label>
             <div class="chips" id="paket-chips" role="group" aria-label="Pilihan paket">
               <button type="button" class="chip" data-paket="Fiber 20" aria-pressed="false">Fiber 20</button>
-              <button type="button" class="chip" data-paket="Fiber 50" aria-pressed="false">Fiber 50</button>
               <button type="button" class="chip" data-paket="Fiber 100" aria-pressed="false">Fiber 100</button>
               <button type="button" class="chip" data-paket="Fiber 150" aria-pressed="false">Fiber 150</button>
               <button type="button" class="chip" data-paket="Fiber 200" aria-pressed="false">Fiber 200</button>
+              <button type="button" class="chip" data-paket="Fiber 300" aria-pressed="false">Fiber 300</button>
             </div>
             <input id="paket" type="text" placeholder="mis. Fiber 50" spellcheck="false" maxlength="40" />
           </div>
@@ -209,7 +209,7 @@
           </div>
 
           <div class="field" style="margin-bottom: 0">
-            <label for="harga-normal">Harga Normal Bulan ke-7 <span class="hint">— opsional, kosongkan kalau bukan promo</span></label>
+            <label for="harga-normal">Harga Normal Bulan ke-7 <span class="hint">— otomatis sesuai paket promo akhir tahun, bisa diubah manual; kosongkan kalau bukan promo</span></label>
             <div class="prefix-wrap">
               <span class="prefix" aria-hidden="true">Rp</span>
               <input id="harga-normal" type="tel" inputmode="numeric" placeholder="mis. 193.140"
@@ -258,6 +258,16 @@
         BARIS.forEach(function (b) { isian[b.id] = document.getElementById(b.id); });
         var chips = Array.prototype.slice.call(document.querySelectorAll("#paket-chips .chip"));
         var inputHargaNormal = document.getElementById("harga-normal");
+
+        // Tabel harga promo akhir tahun: angsuran promo 6 bulan + harga normal bulan ke-7.
+        var HARGA_PAKET = {
+          "Fiber 20":  { promo: "174381", normal: "193140" },
+          "Fiber 100": { promo: "204351", normal: "226440" },
+          "Fiber 150": { promo: "221612", normal: "259740" },
+          "Fiber 200": { promo: "315962", normal: "381840" },
+          "Fiber 300": { promo: "386502", normal: "481740" }
+        };
+        var paketOtomatisTerakhir = null;
 
         var template = new Image();
         var templateSiap = false;
@@ -325,6 +335,25 @@
           gambarNotePromo();
         }
 
+        // Paket dari daftar promo: angsuran + harga normal terisi otomatis.
+        // Sesudahnya tetap bisa diubah manual; paket ketik bebas di luar
+        // daftar tidak mengubah apa-apa.
+        function terapkanHargaPaket(namaPaket) {
+          var harga = HARGA_PAKET[namaPaket];
+          if (!harga) return;
+          paketOtomatisTerakhir = namaPaket;
+          isian.angsuran.value = formatRibuan(harga.promo);
+          inputHargaNormal.value = formatRibuan(harga.normal);
+        }
+
+        function paketDariTeks(teks) {
+          var bersih = teks.trim().replace(/\s+/g, " ").toLowerCase();
+          for (var nama in HARGA_PAKET) {
+            if (nama.toLowerCase() === bersih) return nama;
+          }
+          return null;
+        }
+
         function tandaiChip() {
           var nilai = isian.paket.value.trim();
           chips.forEach(function (chip) {
@@ -358,6 +387,9 @@
         isian.nama.addEventListener("input", gambarKartu);
 
         isian.paket.addEventListener("input", function () {
+          var cocok = paketDariTeks(this.value);
+          if (!cocok) paketOtomatisTerakhir = null;
+          else if (cocok !== paketOtomatisTerakhir) terapkanHargaPaket(cocok);
           tandaiChip();
           gambarKartu();
         });
@@ -365,6 +397,7 @@
         chips.forEach(function (chip) {
           chip.addEventListener("click", function () {
             isian.paket.value = chip.dataset.paket;
+            terapkanHargaPaket(chip.dataset.paket);
             tandaiChip();
             gambarKartu();
           });
