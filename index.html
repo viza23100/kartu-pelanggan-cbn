@@ -209,7 +209,7 @@
           </div>
 
           <div class="field" style="margin-bottom: 0">
-            <label for="harga-normal">Harga Normal Bulan ke-7 <span class="hint">— otomatis sesuai paket promo akhir tahun, bisa diubah manual; kosongkan kalau bukan promo</span></label>
+            <label for="harga-normal">Harga Normal Bulan ke-7 <span class="hint">— kosongkan kalau bukan promo; isi manual hanya kalau ada promo</span></label>
             <div class="prefix-wrap">
               <span class="prefix" aria-hidden="true">Rp</span>
               <input id="harga-normal" type="tel" inputmode="numeric" placeholder="mis. 193.140"
@@ -259,13 +259,13 @@
         var chips = Array.prototype.slice.call(document.querySelectorAll("#paket-chips .chip"));
         var inputHargaNormal = document.getElementById("harga-normal");
 
-        // Tabel harga promo akhir tahun: angsuran promo 6 bulan + harga normal bulan ke-7.
+        // Tabel harga normal Internet Only mulai 1 Januari 2027.
         var HARGA_PAKET = {
-          "Fiber 20":  { promo: "174381", normal: "193140" },
-          "Fiber 100": { promo: "204351", normal: "226440" },
-          "Fiber 150": { promo: "221612", normal: "259740" },
-          "Fiber 200": { promo: "315962", normal: "381840" },
-          "Fiber 300": { promo: "386502", normal: "481740" }
+          "Fiber 20":  "193140",
+          "Fiber 100": "226440",
+          "Fiber 150": "259740",
+          "Fiber 200": "381840",
+          "Fiber 300": "481740"
         };
         var paketOtomatisTerakhir = null;
 
@@ -335,15 +335,16 @@
           gambarNotePromo();
         }
 
-        // Paket dari daftar promo: angsuran + harga normal terisi otomatis.
-        // Sesudahnya tetap bisa diubah manual; paket ketik bebas di luar
-        // daftar tidak mengubah apa-apa.
+        // Paket dari daftar: angsuran terisi harga normal otomatis dan
+        // harga normal bulan ke-7 dikosongkan supaya note promo tidak
+        // tampil. Sesudahnya tetap bisa diubah manual; paket ketik bebas
+        // di luar daftar tidak mengubah apa-apa.
         function terapkanHargaPaket(namaPaket) {
           var harga = HARGA_PAKET[namaPaket];
           if (!harga) return;
           paketOtomatisTerakhir = namaPaket;
-          isian.angsuran.value = formatRibuan(harga.promo);
-          inputHargaNormal.value = formatRibuan(harga.normal);
+          isian.angsuran.value = formatRibuan(harga);
+          inputHargaNormal.value = "";
         }
 
         function paketDariTeks(teks) {
